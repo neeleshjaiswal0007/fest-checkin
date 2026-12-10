@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Fest dashboard</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="wrap wide">
+    <section id="login" hidden>
+      <h1>Organiser dashboard</h1>
+      <p class="sub">Enter the staff code to see who is inside.</p>
+      <form id="login-form" class="card" style="max-width:420px">
+        <label for="code">Staff code</label>
+        <input id="code" type="password" autocomplete="current-password" required>
+        <p id="login-error" class="msg" role="alert" hidden></p>
+        <button class="btn" type="submit">Open dashboard</button>
+      </form>
+    </section>
+
+    <section id="board" hidden>
+      <p class="big"><span id="inside">0</span> <small>inside</small></p>
+      <p class="sub"><span id="registered">0</span> registered. <span id="dupes">0</span> duplicate scans blocked.</p>
+      <p id="stale" class="msg" hidden>Connection lost. Showing the last numbers received.</p>
+      <div class="grid2">
+        <div class="card"><h2>By gate</h2><div id="gates"></div></div>
+        <div class="card"><h2>Latest entries</h2><div id="recent"></div></div>
+      </div>
+      <button id="export" class="btn" type="button" style="max-width:320px">Download list of attendees (CSV)</button>
+      <button id="export-all" class="btn ghost" type="button" style="max-width:320px">Download all registrations (CSV)</button>
+    </section>
+  </main>
+  <script src="/js/dashboard.js"></script>
+</body>
+</html>

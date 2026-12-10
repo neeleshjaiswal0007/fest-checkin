@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your fest ticket</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <h1>Your ticket</h1>
+    <p class="sub">Show this QR code at the gate. It works once.</p>
+    <p id="error" class="msg" role="alert" hidden></p>
+    <section id="ticket" class="card" hidden>
+      <img id="qr" class="qr" alt="Your ticket QR code" width="340" height="340">
+      <p id="name" class="ticket-name"></p>
+      <p class="ticket-note">Turn your screen brightness up before you scan.</p>
+      <a id="download" class="btn" download="fest-ticket.png" href="#">Save QR image</a>
+    </section>
+  </main>
+  <script src="/js/ticket.js"></script>
+</body>
+</html>

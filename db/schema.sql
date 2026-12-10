@@ -1,0 +1,24 @@
+-- Runs automatically on server start (safe to run repeatedly).
+
+CREATE TABLE IF NOT EXISTS tickets (
+  id            UUID PRIMARY KEY,
+  name          TEXT NOT NULL,
+  email         TEXT NOT NULL UNIQUE,          -- stored lowercase
+  phone         TEXT,
+  created_at    TIMESTAMPTZ NOT NULL DEFAULT now(),
+  checked_in_at TIMESTAMPTZ,                   -- NULL = not inside yet
+  gate          TEXT                           -- gate that admitted them
+);
+
+-- Every accepted scan attempt (online or synced from offline). Audit trail.
+CREATE TABLE IF NOT EXISTS scans (
+  id          BIGSERIAL PRIMARY KEY,
+  scan_id     TEXT NOT NULL UNIQUE,            -- client-generated; makes retries safe
+  ticket_id   UUID NOT NULL REFERENCES tickets(id),
+  gate        TEXT NOT NULL,
+  scanned_at  TIMESTAMPTZ NOT NULL,            -- when the volunteer scanned it
+  received_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  offline     BOOLEAN NOT NULL DEFAULT false,
+  result      TEXT NOT NULL CHECK (result IN ('ENTERED', 'DUPLICATE'))
+);
+CREATE INDEX IF NOT EXISTS scans_ticket_idx ON scans (ticket_id);

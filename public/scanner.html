@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gate scanner</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <main class="wrap">
+    <section id="login">
+      <h1>Gate scanner</h1>
+      <p class="sub">Log in once while you have internet. After that it works offline.</p>
+      <form id="login-form" class="card">
+        <label for="code">Staff code</label>
+        <input id="code" type="password" autocomplete="current-password" required>
+        <label for="gate">Gate name</label>
+        <input id="gate" value="Gate A" maxlength="40" required>
+        <p id="login-error" class="msg" role="alert" hidden></p>
+        <button class="btn" type="submit">Open scanner</button>
+      </form>
+    </section>
+
+    <section id="panel" hidden>
+      <div class="bar">
+        <strong id="gate-label"></strong>
+        <span id="net" class="pill">Online</span>
+        <span id="queue" class="pill queue" hidden></span>
+      </div>
+      <div id="reader"></div>
+      <p id="cam-error" class="msg" role="alert" hidden></p>
+      <p id="note" class="msg info" hidden></p>
+      <button id="toggle" class="btn" type="button">Start camera</button>
+      <button id="switch" class="btn ghost" type="button">Change gate</button>
+    </section>
+  </main>
+
+  <div id="result" class="result" hidden><strong id="r-title"></strong><span id="r-detail"></span></div>
+
+  <script src="/vendor/nacl-fast.min.js"></script>
+  <script src="/vendor/html5-qrcode.min.js"></script>
+  <script src="/js/store.js"></script>
+  <script src="/js/verify.js"></script>
+  <script src="/js/scanner.js"></script>
+</body>
+</html>

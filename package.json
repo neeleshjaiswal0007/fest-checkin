@@ -1,0 +1,24 @@
+{
+  "name": "fest-checkin",
+  "version": "1.0.0",
+  "description": "QR ticketing for a college fest: signed tickets, offline-capable phone scanner, enter-only-once check.",
+  "private": true,
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node test/checkin.test.js",
+    "keygen": "node scripts/keygen.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "dotenv": "^18.0.10",
+    "express": "^5.3.0",
+    "express-rate-limit": "^8.7.5",
+    "html5-qrcode": "^2.3.9",
+    "pg": "^8.23.1",
+    "qrcode": "^1.5.4",
+    "tweetnacl": "^1.0.3"
+  }
+}
