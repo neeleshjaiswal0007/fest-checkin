@@ -31,12 +31,33 @@ Phone cameras only work on HTTPS pages. Pick one:
 
 **Before gates open:** on each scanner phone, open `/scanner.html` while online, log in, and tap Start camera once. That caches the page and the public key so the phone works offline.
 
+## Email verification (stops fake tickets)
+
+Registration does not show the ticket. It emails a private link to the address entered, so a made-up or someone else's email gets the person nothing. The ticket page opens only with the secret in that link.
+
+Render's free plan blocks normal SMTP, so the app sends mail through Brevo's HTTPS API (free: 300 emails a day, no credit card).
+
+1. Create a free account at brevo.com and add your own email as a **sender**. Brevo emails you a link to confirm it.
+2. In Brevo open **SMTP & API** and create an **API key**.
+3. Add these environment variables (in `.env` locally, or in Render's Environment page):
+
+```
+BREVO_API_KEY=your-api-key
+EMAIL_FROM=the-sender-email-you-verified-in-brevo
+PUBLIC_URL=https://your-site.onrender.com
+```
+
+If `BREVO_API_KEY` is missing the app runs in testing mode (tickets shown immediately, no verification) and prints a warning. Check the Spam folder when testing, and test with Gmail, Outlook and a college address before the event.
+
+What this does not stop: one person using several real email addresses. For that, the organiser must check names against a list.
+
 ## Tests
 
 With the server running, in a second terminal:
 
 ```bash
 npm test
+npm run test:email   # starts its own server and a fake email provider
 ```
 
 It checks that 30 tickets scanned by two gates at the same instant each get in exactly once, that forged codes fail, that retries don't double count, and that offline scans reconcile (earliest scan wins).
@@ -65,6 +86,7 @@ An offline gate cannot see other gates' scans. If someone copies a ticket and us
 src/server.js     routes, staff auth, CSV export
 src/db.js         the atomic check-in logic
 src/tickets.js    signing and verifying codes
+src/email.js      sends the ticket link through Brevo
 db/schema.sql     tables (applied automatically on start)
 public/           register, ticket, scanner, dashboard pages
 public/sw.js      offline cache for the scanner

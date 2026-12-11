@@ -6,6 +6,11 @@ const rateLimit = require('express-rate-limit');
 const QRCode = require('qrcode');
 const db = require('./db');
 const tickets = require('./tickets');
+const email = require('./email');
+
+email.checkConfig();
+const EMAIL_MODE = email.enabled();
+if (!EMAIL_MODE) console.warn('WARNING: BREVO_API_KEY is not set, so email verification is OFF. Anyone can get a ticket for any email. Use this for testing only.');
 
 const PORT = process.env.PORT || 3000;
 const STAFF_CODE =
@@ -21,7 +26,6 @@ if (process.env.TRUST_PROXY) app.set('trust proxy', Number(process.env.TRUST_PRO
 app.use(express.json({ limit: '300kb' }));
 
 // ---- helpers ---------------------------------------------------------------
-const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const wrap = (fn) => (req, res, next) => fn(req, res, next).catch(next);
 const cleanGate = (g) => String(g || 'Gate').trim().slice(0, 40) || 'Gate';
 
@@ -57,25 +61,53 @@ const registerLimit = rateLimit({
 
 app.post('/api/register', registerLimit, wrap(async (req, res) => {
   const name = String(req.body.name || '').trim().slice(0, 100);
-  const email = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
+  const address = String(req.body.email || '').trim().toLowerCase().slice(0, 200);
   const phone = String(req.body.phone || '').trim().slice(0, 30) || null;
   if (!name) return res.status(400).json({ error: 'Enter your name.' });
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email address.' });
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return res.status(400).json({ error: 'Enter a valid email address.' });
 
-  const { rows } = await db.pool.query(
-    `INSERT INTO tickets (id, name, email, phone) VALUES ($1, $2, $3, $4)
-     ON CONFLICT (email) DO NOTHING RETURNING id, name`,
-    [crypto.randomUUID(), name, email, phone]
+  const token = crypto.randomBytes(24).toString('base64url');
+  const inserted = await db.pool.query(
+    `INSERT INTO tickets (id, name, email, phone, access_token) VALUES ($1, $2, $3, $4, $5)
+     ON CONFLICT (email) DO NOTHING RETURNING id`,
+    [crypto.randomUUID(), name, address, phone, token]
   );
-  // Never hand an existing ticket to whoever types its email address.
-  if (!rows.length) return res.status(409).json({ error: 'This email already has a ticket. Open the ticket link you saved, or ask an organiser.' });
-  res.json(await ticketPayload(rows[0]));
+
+  if (!EMAIL_MODE) { // testing only: no email provider configured
+    if (!inserted.rowCount) return res.status(409).json({ error: 'This email already has a ticket (testing mode).' });
+    return res.json({ ok: true, ticketUrl: `/ticket.html?k=${token}` });
+  }
+
+  // The ticket is NEVER returned here. It goes only to the inbox, so a made-up or
+  // someone else's email address gets the person nothing. The answer is the same
+  // whether the email was new or already registered.
+  const claim = await db.pool.query(
+    `UPDATE tickets SET access_token = COALESCE(access_token, $2), email_sent_at = now()
+      WHERE email = $1 AND (email_sent_at IS NULL OR email_sent_at < now() - interval '60 seconds')
+      RETURNING id, name, access_token`,
+    [address, token]
+  );
+  if (claim.rowCount) {
+    const t = claim.rows[0];
+    try {
+      await email.sendTicketEmail({ to: address, name: t.name, token: t.access_token });
+    } catch (err) {
+      console.error('Sending email failed:', err.message);
+      await db.pool.query('UPDATE tickets SET email_sent_at = NULL WHERE id = $1', [t.id]);
+      return res.status(502).json({ error: 'We could not send the email right now. Check the address and try again in a minute.' });
+    }
+  }
+  res.json({ ok: true });
 }));
 
-app.get('/api/ticket/:id', wrap(async (req, res) => {
-  if (!UUID.test(req.params.id)) return res.status(404).json({ error: 'Ticket not found.' });
-  const { rows } = await db.pool.query('SELECT id, name FROM tickets WHERE id = $1', [req.params.id]);
-  if (!rows.length) return res.status(404).json({ error: 'Ticket not found.' });
+// The ticket page calls this with the secret from the emailed link.
+app.get('/api/ticket', wrap(async (req, res) => {
+  const key = String(req.get('x-ticket-key') || '');
+  const { rows } = key.length >= 20 && key.length <= 80
+    ? await db.pool.query('SELECT id, name FROM tickets WHERE access_token = $1', [key])
+    : { rows: [] };
+  if (!rows.length) return res.status(404).json({ error: 'This ticket link is not valid. Register again to get a new email.' });
+  res.set('Cache-Control', 'no-store');
   res.json(await ticketPayload(rows[0]));
 }));
 

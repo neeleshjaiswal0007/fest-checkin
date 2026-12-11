@@ -7,7 +7,8 @@
     "start": "node src/server.js",
     "dev": "node --watch src/server.js",
     "test": "node test/checkin.test.js",
-    "keygen": "node scripts/keygen.js"
+    "keygen": "node scripts/keygen.js",
+    "test:email": "node test/email.test.js"
   },
   "engines": {
     "node": ">=18"

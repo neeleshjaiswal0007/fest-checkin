@@ -10,6 +10,11 @@ CREATE TABLE IF NOT EXISTS tickets (
   gate          TEXT                           -- gate that admitted them
 );
 
+-- Email verification: the ticket is only shown to whoever opens the link sent to the inbox.
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS access_token  TEXT;         -- secret in the emailed link
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ;  -- limits resends to one per minute
+CREATE UNIQUE INDEX IF NOT EXISTS tickets_access_token_idx ON tickets (access_token);
+
 -- Every accepted scan attempt (online or synced from offline). Audit trail.
 CREATE TABLE IF NOT EXISTS scans (
   id          BIGSERIAL PRIMARY KEY,

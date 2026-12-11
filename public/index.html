@@ -9,11 +9,17 @@
 <body>
   <main class="wrap">
     <h1>Get your fest ticket</h1>
-    <p class="sub">Register once and you get a QR code. Show it at the gate.</p>
+    <p class="sub">Register with your real email. We email you a link to your QR ticket.</p>
 
     <div id="again" class="card" hidden>
       <h2>You already have a ticket on this phone</h2>
       <a id="again-link" class="btn" href="#">Open my ticket</a>
+    </div>
+
+    <div id="sent" class="card" hidden>
+      <h2>Check your email</h2>
+      <p>We sent your ticket link to <strong id="sent-to"></strong>. Open it to see your QR code.</p>
+      <p class="sub">Not there after a minute? Look in Spam or Promotions. You can fill in this form again with the same email to get the link re-sent.</p>
     </div>
 
     <form id="form" class="card" novalidate>
