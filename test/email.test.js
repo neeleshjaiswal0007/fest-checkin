@@ -25,8 +25,8 @@ const fake = http.createServer((req, res) => {
   });
 });
 
-const register = (name, email) =>
-  fetch(BASE + '/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email }) })
+const register = (name, email, consent = true) =>
+  fetch(BASE + '/api/register', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, email, consent }) })
     .then(async (r) => ({ status: r.status, body: await r.json() }));
 const ticket = (key) => fetch(BASE + '/api/ticket', { headers: key ? { 'x-ticket-key': key } : {} });
 const tokenFrom = (mail) => new URL(mail.textContent.match(/https?:\/\/\S+/)[0]).searchParams.get('k');
@@ -47,6 +47,13 @@ const tokenFrom = (mail) => new URL(mail.textContent.match(/https?:\/\/\S+/)[0])
     check(r1.status === 200 && Object.keys(r1.body).join() === 'ok', 'register response contains no ticket data');
     check(sent.length === 1 && sent[0].to[0].email === a && sent[0].key === 'test-key', 'ticket link was emailed to that address');
     const token = tokenFrom({ textContent: sent[0].textContent });
+
+    // 1b. Agreeing to the privacy notice is required and is recorded.
+    const consentRow = (await db.pool.query('SELECT consent_at, consent_version FROM tickets WHERE email = $1', [a])).rows[0];
+    check(consentRow.consent_at !== null && consentRow.consent_version === '2026-12', 'time and version of the agreement are saved');
+    const before = sent.length;
+    const noConsent = await register('Nina', `nina${Date.now()}${MAIL}`, false);
+    check(noConsent.status === 400 && sent.length === before, 'no tick on the privacy box: refused, no email sent');
 
     // 2. Only the emailed secret opens the ticket.
     const good = await ticket(token);

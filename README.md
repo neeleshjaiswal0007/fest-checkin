@@ -51,6 +51,20 @@ If `BREVO_API_KEY` is missing the app runs in testing mode (tickets shown immedi
 
 What this does not stop: one person using several real email addresses. For that, the organiser must check names against a list.
 
+## Privacy notice and student data
+
+- `public/privacy.html` is the notice shown to students. Before sharing the registration link, open it in VS Code and replace the four `[[...]]` placeholders (press `Ctrl + H`): organiser name, fest name, contact email and the number of days after which you delete data. The server prints a warning at start-up while any `[[` is left.
+- The registration form needs a tick on "I have read the privacy notice". The time and the notice version are saved with each ticket (`consent_at`, `consent_version`). If you change the notice in a way people should agree to again, change `PRIVACY_VERSION` in `src/server.js`.
+- To delete one person's data (a request by email), run this in the Neon SQL Editor, with their email in place of the example:
+
+```sql
+DELETE FROM scans WHERE ticket_id IN (SELECT id FROM tickets WHERE email = 'name@example.com');
+DELETE FROM tickets WHERE email = 'name@example.com';
+```
+
+- After the event, within the number of days promised in the notice, delete everything: `DELETE FROM scans; DELETE FROM tickets;`. Download the attendee list first if you need it.
+- This notice is a practical draft, not legal advice. India's DPDP rules were notified in November 2025 and the main duties apply fully from 13 May 2027, so check the final wording with someone qualified before using the system as a paid service.
+
 ## Tests
 
 With the server running, in a second terminal:

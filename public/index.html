@@ -29,9 +29,14 @@
       <input id="email" name="email" type="email" autocomplete="email" required maxlength="200">
       <label for="phone">Phone <small>(optional)</small></label>
       <input id="phone" name="phone" type="tel" autocomplete="tel" maxlength="30">
+      <label class="consent">
+        <input type="checkbox" name="consent" id="consent" required>
+        <span>I am 18 or older, I have read the <a href="/privacy.html" target="_blank" rel="noopener">privacy notice</a>, and I agree that my details are used to issue and check my ticket.</span>
+      </label>
       <p id="error" class="msg" role="alert" hidden></p>
       <button id="submit" class="btn" type="submit">Get my ticket</button>
     </form>
+    <p class="footer"><a href="/privacy.html">Privacy notice</a></p>
   </main>
   <script src="/js/register.js"></script>
 </body>

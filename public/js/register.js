@@ -14,6 +14,8 @@ form.addEventListener('submit', async (e) => {
   submit.disabled = true;
   try {
     const body = Object.fromEntries(new FormData(form));
+    body.consent = form.elements.consent.checked;
+    if (!body.consent) throw new Error('Please tick the box to agree to the privacy notice.');
     const res = await fetch('/api/register', {
       method: 'POST',
       headers: { 'content-type': 'application/json' },

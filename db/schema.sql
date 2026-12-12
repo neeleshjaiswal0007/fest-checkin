@@ -15,6 +15,10 @@ ALTER TABLE tickets ADD COLUMN IF NOT EXISTS access_token  TEXT;         -- secr
 ALTER TABLE tickets ADD COLUMN IF NOT EXISTS email_sent_at TIMESTAMPTZ;  -- limits resends to one per minute
 CREATE UNIQUE INDEX IF NOT EXISTS tickets_access_token_idx ON tickets (access_token);
 
+-- Consent record: when the person agreed to the privacy notice, and which version of it.
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS consent_at      TIMESTAMPTZ;
+ALTER TABLE tickets ADD COLUMN IF NOT EXISTS consent_version TEXT;
+
 -- Every accepted scan attempt (online or synced from offline). Audit trail.
 CREATE TABLE IF NOT EXISTS scans (
   id          BIGSERIAL PRIMARY KEY,

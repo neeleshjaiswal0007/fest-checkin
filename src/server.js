@@ -1,5 +1,6 @@
 require('dotenv').config();
 const crypto = require('crypto');
+const fs = require('fs');
 const path = require('path');
 const express = require('express');
 const rateLimit = require('express-rate-limit');
@@ -13,6 +14,13 @@ const EMAIL_MODE = email.enabled();
 if (!EMAIL_MODE) console.warn('WARNING: BREVO_API_KEY is not set, so email verification is OFF. Anyone can get a ticket for any email. Use this for testing only.');
 
 const PORT = process.env.PORT || 3000;
+const PRIVACY_VERSION = '2026-12'; // change this when public/privacy.html changes in a way people should re-agree to
+
+try {
+  if (fs.readFileSync(path.join(__dirname, '..', 'public', 'privacy.html'), 'utf8').includes('[[')) {
+    console.warn('WARNING: public/privacy.html still contains [[placeholders]]. Fill them in before sharing the registration link.');
+  }
+} catch { /* page missing: nothing to check */ }
 const STAFF_CODE =
   process.env.STAFF_CODE ||
   (() => {
@@ -67,10 +75,13 @@ app.post('/api/register', registerLimit, wrap(async (req, res) => {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) return res.status(400).json({ error: 'Enter a valid email address.' });
 
   const token = crypto.randomBytes(24).toString('base64url');
+  if (req.body.consent !== true) return res.status(400).json({ error: 'Please tick the box to agree to the privacy notice.' });
+
   const inserted = await db.pool.query(
-    `INSERT INTO tickets (id, name, email, phone, access_token) VALUES ($1, $2, $3, $4, $5)
+    `INSERT INTO tickets (id, name, email, phone, access_token, consent_at, consent_version)
+     VALUES ($1, $2, $3, $4, $5, now(), $6)
      ON CONFLICT (email) DO NOTHING RETURNING id`,
-    [crypto.randomUUID(), name, address, phone, token]
+    [crypto.randomUUID(), name, address, phone, token, PRIVACY_VERSION]
   );
 
   if (!EMAIL_MODE) { // testing only: no email provider configured

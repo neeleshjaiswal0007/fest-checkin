@@ -67,3 +67,12 @@ input:focus-visible, select:focus-visible, button:focus-visible, a:focus-visible
 .grid2 { display: grid; gap: 16px; grid-template-columns: 1fr; }
 @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
 @media (prefers-reduced-motion: no-preference) { .btn { transition: transform .08s; } .btn:active { transform: scale(.98); } }
+
+/* consent checkbox, footer link, privacy page */
+.consent { display: flex; gap: 10px; align-items: flex-start; font-weight: 400; font-size: .92rem; margin-top: 18px; }
+.consent input { width: auto; flex: none; margin-top: 4px; }
+.consent a, .footer a, .prose a { color: var(--leaf); }
+.footer { margin-top: 24px; text-align: center; font-size: .9rem; color: var(--muted); }
+.prose h2 { margin-top: 26px; }
+.prose p, .prose li { color: #2b4a3d; }
+.prose ul { padding-left: 20px; }
